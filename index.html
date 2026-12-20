@@ -3,1181 +3,295 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WMS – Depo Yönetim Sistemi</title>
+<title>WMS – Holonik Depo Yönetim Sistemi (v5)</title>
 <style>
   :root{--bg:#f4f6f9;--card:#fff;--primary:#1f6feb;--success:#2e9e5b;--danger:#d9534f;--warn:#f5a623;--info:#17a2b8;--muted:#6b7280;--border:#e5e7eb;}
-  *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#1f2937;}
-  .topbar{background:#111827;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;}
-  .topbar .clock{font-family:monospace;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:6px;font-size:.85rem;}
-  .container{display:grid;grid-template-columns:280px 1fr;height:calc(100vh-56px);}
-  aside{background:#fff;border-right:1px solid var(--border);overflow-y:auto;padding:16px;}
-  aside button{width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font-size:.9rem;transition:.2s;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:#1f2937;}
+  .topbar{background:#111827;color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .topbar h1{margin:0;font-size:1.1rem;}
+  .topbar .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .clock{font-family:monospace;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:6px;font-size:.85rem;}
+  .container{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 56px);}
+  aside{background:#fff;border-right:1px solid var(--border);padding:16px;}
+  aside button{width:100%;text-align:left;padding:10px 12px;margin:5px 0;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font-size:.9rem;}
   aside button:hover{background:#f3f4f6;border-color:var(--primary);color:var(--primary);}
   aside button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
-  main{padding:24px;overflow-y:auto;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px;}
-  .zone-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
-  .zone-card h4{margin:0 0 8px;font-size:.95rem;display:flex;align-items:center;gap:8px;}
-  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
-  .count{font-size:1.75rem;font-weight:800;margin:8px 0;}
-  .section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
-  .section h2{margin:0 0 14px;font-size:1.1rem;display:flex;align-items:center;gap:8px;}
-  .section h3{margin:16px 0 8px;font-size:.95rem;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:6px;}
-  .form{background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
-  .form label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600;}
-  .form input,.form select,.form textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:.9rem;font-family:inherit;}
-  .form textarea{min-height:60px;resize:vertical;}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  .btn{padding:8px 14px;border:none;border-radius:6px;font-size:.85rem;font-weight:700;cursor:pointer;color:#fff;}
-  .btn-primary{background:var(--primary);}.btn-primary:hover{background:#1659c4;}
-  .btn-success{background:var(--success);}.btn-success:hover{background:#278a50;}
-  .btn-danger{background:var(--danger);}.btn-danger:hover{background:#c4453f;}
-  .btn-warn{background:var(--warn);color:#111;}.btn-warn:hover{background:#e6951d;}
-  .btn-info{background:var(--info);}.btn-info:hover{background:#138496;}
-  .btn-ghost{background:#fff;border:1px solid var(--border);color:#374151;}.btn-ghost:hover{background:#f3f4f6;}
-  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px;}
-  th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
-  th{background:#f3f4f6;color:var(--muted);font-size:.75rem;text-transform:uppercase;}
-  .code{font-family:monospace;background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:.8rem;}
-  .empty{color:var(--muted);font-style:italic;text-align:center;padding:20px;}
-  .toast{position:fixed;bottom:24px;right:24px;background:#111;color:#fff;padding:12px 18px;border-radius:8px;display:none;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.25);}
-  .machine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;}
-  .machine{border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;background:#fff;}
-  .machine.torna{border-left:4px solid #1f6feb;}
-  .machine.freze{border-left:4px solid #f5a623;}
+  main{padding:22px;overflow-x:auto;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;}
+  .kpi .lbl{font-size:.75rem;color:var(--muted);text-transform:uppercase;}
+  .kpi .val{font-size:1.5rem;font-weight:800;margin-top:4px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
+  .zone-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;}
+  .count{font-size:1.5rem;font-weight:800;margin:6px 0;}
+  .section{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px;}
+  .form{background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;}
+  label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px;font-weight:600;}
+  input,select{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:.88rem;}
+  .btn{padding:7px 12px;border:none;border-radius:6px;font-size:.82rem;font-weight:700;cursor:pointer;color:#fff;margin:2px;}
+  .btn-primary{background:var(--primary);} .btn-success{background:var(--success);} .btn-danger{background:var(--danger);}
+  .btn-warn{background:var(--warn);color:#111;} .btn-info{background:var(--info);} .btn-ghost{background:#fff;color:#111;border:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;font-size:.83rem;margin-top:8px;}
+  th,td{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top;}
+  th{background:#f3f4f6;color:var(--muted);font-size:.73rem;text-transform:uppercase;}
+  .code{font-family:monospace;background:#f3f4f6;padding:2px 6px;border-radius:4px;}
+  .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.7rem;font-weight:700;background:#e0e7ff;color:#3730a3;}
+  .machine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .machine{border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
   .machine.full{border-color:var(--danger);background:#fef2f2;}
-  .machine .mname{font-size:.7rem;color:var(--muted);text-transform:uppercase;font-weight:600;}
-  .machine .mtype{font-size:.65rem;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
-  .machine .mstatus{font-size:.8rem;font-weight:700;margin-top:2px;}
-  .machine .mstatus.full{color:var(--danger);}
-  .machine .pcode{font-size:.65rem;color:var(--muted);word-break:break-all;margin-top:4px;min-height:28px;}
-  .wait-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:.7rem;font-weight:600;background:#fff3cd;color:#856404;margin:2px;}
-  .wait-long{background:#f8d7da;color:#721c24;}
-  .muadil-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:.6rem;font-weight:700;background:#e2e3e5;color:#383d41;margin-left:4px;}
-  .rack-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:.6rem;font-weight:700;background:#e0e7ff;color:#3730a3;margin:1px;}
-  .progress-bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;}
-  .progress-bar>div{height:100%;transition:width .3s;}
+  .mqtt-box{background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:.78rem;padding:12px;border-radius:8px;max-height:220px;overflow-y:auto;}
+  .toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:99;}
+  @media(max-width:860px){.container{grid-template-columns:1fr;} .machine-grid{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
 <body>
-<div class="topbar"><div><h1>📦 WMS – Depo Yönetim Sistemi</h1><span>X: Kademeli Mil / Y: Flanş-Kulak</span></div><div class="clock" id="liveClock">--:--:--</div></div>
+<div class="topbar">
+  <div><h1>📦 WMS – Holonik Depo Yönetim Sistemi (v5)</h1><small>X: Kademeli Mil (HM200) • Y: Flanş-Kulak (HM990) • MQTT 1883 Simülasyon</small></div>
+  <div class="meta">
+    <button class="btn btn-info" onclick="seedDemo()">▶ Örnek Senaryo Yükle</button>
+    <button class="btn btn-ghost" onclick="exportJSON()">⬇ JSON</button>
+    <button class="btn btn-ghost" onclick="exportCSV()">⬇ CSV Log</button>
+    <div class="clock" id="liveClock">--:--:--</div>
+  </div>
+</div>
 <div class="container">
   <aside>
-    <h3>Menü</h3>
-    <button class="active" onclick="showTab('dashboard')">📊 Genel Bakış</button>
-    <button onclick="showTab('incoming')">🚚 Giriş Kalite & Karantina</button>
-    <button onclick="showTab('production')">⚙️ Üretim Planlama & Atama</button>
-    <button onclick="showTab('quality')">🔍 Kalite & WIP Kararları</button>
-    <button onclick="showTab('shipping')">🚚 Sevkiyat & Final QA</button>
-    <button onclick="showTab('warehouse')">📦 Depo & Raf Yönetimi</button>
-    <button onclick="showTab('trace')">🔎 İzleme & Analiz</button>
-    <button onclick="showTab('settings')">⚙️ Ayarlar</button>
-    <div style="margin-top:24px;"><h3>Hızlı Durum</h3><div id="quickStats"></div></div>
+    <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">📊 Genel Bakış & KPI</button>
+    <button data-tab="incoming" onclick="showTab('incoming')">🚚 Giriş & Karantina</button>
+    <button data-tab="production" onclick="showTab('production')">⚙️ Üretim & İş Emirleri</button>
+    <button data-tab="quality" onclick="showTab('quality')">🔍 Kalite & WIP Kararları</button>
+    <button data-tab="warehouse" onclick="showTab('warehouse')">📦 Depo & Raf Hareket</button>
+    <button data-tab="mqtt" onclick="showTab('mqtt')">📡 MQTT (1883) & İzleme</button>
+    <button data-tab="settings" onclick="showTab('settings')">🛠 Ayarlar</button>
   </aside>
   <main id="app"></main>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-// ============================================================
-// STATE & SABİTLER
-// ============================================================
 const ZONES = {
-  KARANTINA:    {name:'Karantina', icon:'🟣', rack:'KARANTINA-RAF', status:'Blokeli (Karantina)'},
-  HAMMADDE:     {name:'Hammadde Deposu', icon:'📦', rack:'HAM-RAF', status:'Kullanılabilir Hammadde'},
-  WIP_X_OP1:    {name:'X - Op1 Torna', icon:'🔧', rack:'X-OP1', status:'X Op1 İşleniyor'},
-  WIP_X_ARA:    {name:'X - Ara Mamul (Satılabilir)', icon:'📦', rack:'X-ARA-RAF', status:'X Ara Mamul - Satılabilir'},
-  WIP_Y_OP1:    {name:'Y - Op1 Torna', icon:'🔧', rack:'Y-OP1', status:'Y Op1 İşleniyor'},
-  WIP_Y_OP2:    {name:'Y - Op2/Op3 Freze', icon:'⚙️', rack:'Y-FREZE', status:'Y Freze İşleniyor'},
-  WIP_X_FREZE:  {name:'X - Op2/Op3 Freze', icon:'⚙️', rack:'X-FREZE', status:'X Freze İşleniyor'},
-  MAMLUL_X:     {name:'X - Mamul / Final QA', icon:'✅', rack:'X-MAMUL-RAF', status:'X Sevke Hazır'},
-  MAMLUL_Y:     {name:'Y - Mamul / Final QA', icon:'✅', rack:'Y-MAMUL-RAF', status:'Y Sevke Hazır'},
-  HURDA:        {name:'Hurda Rafı', icon:'🗑️', rack:'HURDA-RAF', status:'İmha Edilecek'},
-  REWORK:       {name:'Rework Rafı', icon:'🔧', rack:'REWORK-RAF', status:'Düzeltilecek'},
-  SEVK:         {name:'Sevk Rafı', icon:'🚚', rack:'SEVK-RAF', status:'Müşteriye Gönderildi'}
-};
-
-const WAIT_REASONS = [
-  'Makine arızalı','Mola saati','Makinede başka ürün işleniyor','Operatör yok',
-  'Malzeme eksik','Kalite onayı bekleniyor','Sipariş bekleniyor','Taşıma aracı yok',
-  'Planlama değişikliği','Bakım/Periyodik bakım','Program bekleniyor','İzinli personel'
-];
-
-const SUPPLIER_BASE_MAP = {
-  'TED1': {HM200: 'A-Çelik', HM990: 'B-Çelik'},
-  'TED2': {HM200: 'A-Çelik (Muadil)', HM990: 'B-Çelik (Muadil)'}
-};
-
-// ========== PARÇA & ROTA TANIMLARI ==========
-const PARTS = {
-  'X': {
-    name: 'Kademeli Mil (Güç Aktarım)',
-    rawMaterial: 'HM200',
-    description: 'Op1 Tornada standart mil → Satılabilir ara mamul → Op2 Freze (Kama kanalı) → Op3 Matkap (Vida dişleri) → QA',
-    sellableAfterOp: 'OP1',  // Op1 sonrası satılabilir
-    operations: [
-      {op: 'OP1', name: 'Torna (Kaba+İnce)', type: 'torna', machines: ['M1','M2','M3','M4','M5'], timePerPcs: 12, setupTime: 15},
-      {op: 'OP2', name: 'Freze (Kama Kanalı)', type: 'freze', machines: ['M6','M7','M8','M9','M10'], timePerPcs: 18, setupTime: 20},
-      {op: 'OP3', name: 'Matkap (Vida Dişleri)', type: 'freze', machines: ['M6','M7','M8','M9','M10'], timePerPcs: 8, setupTime: 10},
-      {op: 'QA',  name: 'Final Kalite', type: 'qa', machines: ['QA-STATION'], timePerPcs: 2, setupTime: 0}
-    ]
-  },
-  'Y': {
-    name: 'Flanş / Motor Kulağı (Özel)',
-    rawMaterial: 'HM990',
-    description: 'Op1 Torna → Satılamaz → Op2 Freze (Hassas delik paternleri) → Op3 Matkap (Havşalar/Tolerans) → QA - 3 Op ZORUNLU',
-    sellableAfterOp: null,  // Hiçbir aşamada satılamaz
-    operations: [
-      {op: 'OP1', name: 'Torna (Kaba)', type: 'torna', machines: ['M1','M2','M3','M4','M5'], timePerPcs: 15, setupTime: 20},
-      {op: 'OP2', name: 'Freze (Delik Paternleri)', type: 'freze', machines: ['M6','M7','M8','M9','M10'], timePerPcs: 22, setupTime: 25},
-      {op: 'OP3', name: 'Matkap (Havşalar/Tolerans)', type: 'freze', machines: ['M6','M7','M8','M9','M10'], timePerPcs: 12, setupTime: 15},
-      {op: 'QA',  name: 'Final Kalite', type: 'qa', machines: ['QA-STATION'], timePerPcs: 3, setupTime: 0}
-    ]
-  }
-};
-
-function getPart(partCode){ return PARTS[partCode]; }
-function getRoute(partCode){ return getPart(partCode)?.operations || []; }
-
-// Makine tipleri
-const MACHINE_TYPES = {
-  'M1':'torna','M2':'torna','M3':'torna','M4':'torna','M5':'torna',
-  'M6':'freze','M7':'freze','M8':'freze','M9':'freze','M10':'freze'
+  KARANTINA:{name:'Karantina',rack:'KAR-RAF'},
+  HAMMADDE:{name:'Hammadde',rack:'HAM-RAF'},
+  WIP_X_OP1:{name:'X Op1 Torna',rack:'X-OP1'},
+  WIP_X_ARA:{name:'X Ara Mamul',rack:'X-ARA-RAF'},
+  WIP_X_FREZE:{name:'X Freze/Matkap',rack:'X-FREZE'},
+  WIP_Y_OP1:{name:'Y Op1 Torna',rack:'Y-OP1'},
+  WIP_Y_OP2:{name:'Y Freze/Matkap',rack:'Y-FREZE'},
+  MAMLUL_X:{name:'X Final QA',rack:'X-MAMUL-RAF'},
+  MAMLUL_Y:{name:'Y Final QA',rack:'Y-MAMUL-RAF'},
+  HURDA:{name:'Hurda',rack:'HURDA-RAF'},
+  REWORK:{name:'Rework',rack:'REWORK-RAF'},
+  SEVK:{name:'Sevk',rack:'SEVK-RAF'}
 };
 const ALL_MACHINES = ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10'];
+const mType = id => (['M1','M2','M3','M4','M5'].includes(id) ? 'torna' : 'freze');
 
-function getMachinesByType(type){
-  return ALL_MACHINES.filter(m => MACHINE_TYPES[m] === type);
-}
-
-// ========== STATE ==========
-let S = JSON.parse(localStorage.getItem('wms_state_v4')) || {
+let S = JSON.parse(localStorage.getItem('wms_state_v5')) || {
   items: [],
-  machines: ALL_MACHINES.map(id=>({id, type: MACHINE_TYPES[id], status:'Bos', itemId:null})),
-  nextId: 1,
-  batchSeq: {},
-  qcCounter: 0,
-  settings: {wipCap:20, qcInt:10},
-  transactions: [],
-  waitReasons: [...WAIT_REASONS],
-  supplierEquiv: {...SUPPLIER_BASE_MAP},
-  waitHistory: [],
-  orders: [],
+  machines: ALL_MACHINES.map(id=>({id,type:mType(id),status:'Bos',itemId:null})),
   workOrders: [],
-  nextOrderId: 1,
-  nextWOId: 1
+  transactions: [],
+  mqttLogs: [],
+  nextId: 1,
+  nextWO: 1,
+  settings: {wipCap: 20, mqttPort: 1883}
 };
-// Migration
-if(!S.waitHistory) S.waitHistory = [];
-if(!S.orders) S.orders = [];
-if(!S.workOrders) S.workOrders = [];
-if(!S.nextOrderId) S.nextOrderId = 1;
-if(!S.nextWOId) S.nextWOId = 1;
-// Eski makine tiplerini düzelt
-S.machines.forEach(m => { if(!m.type) m.type = MACHINE_TYPES[m.id] || 'torna'; });
+let activeTab = 'dashboard';
 
-function save(){ localStorage.setItem('wms_state_v4', JSON.stringify(S)); }
-function now(){ return new Date().toLocaleString('tr-TR'); }
-function nowISO(){ return new Date().toISOString(); }
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',3000); }
-function zoneBadge(k){ 
-  const z = ZONES[k]; 
-  if(!z) return '<span class="badge">'+k+'</span>';
-  return '<span class="badge" style="background:#e8e0f6;color:#8e44ad;">'+z.icon+' '+z.status+'</span>'; 
+function save(){ localStorage.setItem('wms_state_v5', JSON.stringify(S)); }
+function nowStr(){ return new Date().toLocaleString('tr-TR'); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2800); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function logMqtt(topic, payload){
+  S.mqttLogs.unshift({ts:new Date().toISOString(), port:S.settings.mqttPort||1883, topic, payload});
+  S.mqttLogs = S.mqttLogs.slice(0,120);
 }
-function rackBadge(rack){ return rack ? '<span class="rack-badge">'+rack+'</span>' : ''; }
-
-setInterval(()=>{ document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('tr-TR'); }, 1000);
-
-function formatDuration(ms){
-  if(ms < 60000) return Math.round(ms/1000)+' sn';
-  const m = Math.floor(ms/60000); const h = Math.floor(m/60); const d = Math.floor(h/24);
-  if(d>0) return d+'g '+(h%24)+'s '+(m%60)+'dk';
-  if(h>0) return h+'s '+(m%60)+'dk';
-  return m+'dk';
+function addTx(action, itemId, code, zone, note=''){
+  S.transactions.unshift({time:nowStr(), action, itemId, code, zone:ZONES[zone]?.name||zone, note});
+  S.transactions = S.transactions.slice(0,200);
+}
+function releaseMachine(itemId){
+  S.machines.forEach(m=>{ if(m.itemId===itemId){ m.status='Bos'; m.itemId=null; } });
 }
 
-function buildCode(prefix, base, suffix){
-  const equiv = S.supplierEquiv[prefix]?.[base];
-  const muadilTag = (equiv && equiv.includes('Muadil')) ? '<span class="muadil-badge">MUADİL</span>' : '';
-  return prefix+'-'+base+'-'+suffix + muadilTag;
-}
+setInterval(()=>{ document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('tr-TR'); },1000);
 
-// ========== RENDER ==========
 function showTab(tab){
-  document.querySelectorAll('aside button').forEach(b=>b.classList.remove('active'));
-  const btn=document.querySelector('aside button[onclick*="'+tab+'"]'); if(btn)btn.classList.add('active');
-  const app=document.getElementById('app');
+  activeTab = tab;
+  document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  const app = document.getElementById('app');
   if(tab==='dashboard') renderDashboard(app);
   else if(tab==='incoming') renderIncoming(app);
   else if(tab==='production') renderProduction(app);
   else if(tab==='quality') renderQuality(app);
-  else if(tab==='shipping') renderShipping(app);
   else if(tab==='warehouse') renderWarehouse(app);
-  else if(tab==='trace') renderTrace(app);
-  else if(tab==='settings') renderSettings(app);
-  window.scrollTo(0,0);
+  else if(tab==='mqtt') renderMqtt(app);
+  else renderSettings(app);
 }
 
-function renderQuick(){
-  const qs=document.getElementById('quickStats');
-  if(!qs) return;
-  let html='<div style="display:flex;gap:8px;flex-wrap:wrap;">';
-  Object.keys(ZONES).forEach(k=>{
-    const c=S.items.filter(x=>x.zone===k).length;
-    const z=ZONES[k];
-    html+='<div style="flex:1;min-width:110px;background:#f3f4f6;border-radius:8px;padding:8px;"><div style="font-size:.7rem;color:var(--muted);text-transform:uppercase">'+z.icon+' '+z.name+'</div><div style="font-size:1.2rem;font-weight:800">'+c+'</div></div>';
-  });
-  html+='</div>';
-  qs.innerHTML=html;
-}
-
-// ========== DASHBOARD ==========
-function renderDashboard(app){
-  let html='<section class="section"><h2>🏭 Depo Bölgeleri & Raf Yönetimi</h2><div class="grid">';
-  // Gruplu gösterim
-  const groups = [
-    {title:'🟣 Giriş', zones:['KARANTINA','HAMMADDE']},
-    {title:'🔧 X Parçası (Kademeli Mil)', zones:['WIP_X_OP1','WIP_X_ARA','WIP_X_FREZE','MAMLUL_X']},
-    {title:'⚙️ Y Parçası (Flanş/Kulak)', zones:['WIP_Y_OP1','WIP_Y_OP2','MAMLUL_Y']},
-    {title:'🔴 Kalite Dışı', zones:['HURDA','REWORK']},
-    {title:'🚚 Çıkış', zones:['SEVK']}
+function seedDemo(){
+  S.items = [
+    {id:'PAL-0001',prefix:'TED1',base:'HM200',part:'X',qty:120,zone:'KARANTINA',rack:'KAR-RAF',code:'TED1-HM200-KAR',muadil:false,machine:null,op:null,history:[]},
+    {id:'PAL-0002',prefix:'TED2',base:'HM990',part:'Y',qty:80,zone:'HAMMADDE',rack:'HAM-RAF',code:'TED2-HM990-OK',muadil:true,machine:null,op:null,history:[]},
+    {id:'PAL-0003',prefix:'TED1',base:'HM200',part:'X',qty:60,zone:'WIP_X_OP1',rack:'X-OP1',code:'X-OP1-M1',muadil:false,machine:'M1',op:'OP1',history:[]},
+    {id:'PAL-0004',prefix:'TED1',base:'HM990',part:'Y',qty:40,zone:'REWORK',rack:'REWORK-RAF',code:'TED1-HM990-RWK',muadil:false,machine:null,op:'OP2',history:[]}
   ];
-  groups.forEach(g=>{
-    html+='<div style="margin-bottom:16px;"><h4 style="color:var(--muted);font-size:.8rem;margin:0 0 8px;">'+g.title+'</h4><div class="grid" style="margin:0;">';
-    g.zones.forEach(k=>{
-      const its=S.items.filter(x=>x.zone===k);
-      const z=ZONES[k];
-      html+='<div class="zone-card"><div class="zhead"><h4>'+z.icon+' '+z.name+'</h4>'+zoneBadge(k)+'</div>';
-      html+='<div class="count">'+its.length+'</div><p style="font-size:.75rem;color:var(--muted);">Raf: '+z.rack+'</p>';
-      if(its.length){
-        html+='<div style="font-size:.7rem;color:var(--muted);margin-top:4px;">';
-        its.slice(0,3).forEach(x=>{html+=rackBadge(x.rack)+'<span class="code">'+x.code+'</span> ';});
-        html+='</div>';
-      }
-      html+='</div>';
-    });
-    html+='</div></div>';
-  });
-  html+='</section>';
-  
-  html+='<section class="section"><h2>📋 Son 10 Hareket</h2><table><thead><tr><th>Saat</th><th>İşlem</th><th>Palet</th><th>Kod</th><th>Bölge</th></tr></thead><tbody>';
-  if(S.transactions.length===0) html+='<tr><td colspan="5" class="empty">Henüz hareket yok</td></tr>';
-  else S.transactions.slice(0,10).forEach(t=>{html+='<tr><td>'+t.time+'</td><td>'+t.action+'</td><td>'+t.itemId+'</td><td><span class="code">'+t.code+'</span></td><td>'+t.zone+'</td></tr>';});
-  html+='</tbody></table></section>';
-  app.innerHTML=html; renderQuick();
+  S.machines = ALL_MACHINES.map(id=>id==='M1'?{id,type:'torna',status:'Dolu',itemId:'PAL-0003'}:{id,type:mType(id),status:'Bos',itemId:null});
+  S.workOrders = [{id:'WO-1',no:'IE-2026-001',part:'X',qty:60,status:'active',created:nowStr()}];
+  S.nextId = 5; S.nextWO = 2;
+  logMqtt('wms/demo/seed',{loadedItems:4,activeWorkOrders:1});
+  addTx('DEMO YÜKLENDİ','SYS','SEED','HAMMADDE','Sunum senaryosu');
+  save(); showTab(activeTab); toast('Örnek senaryo yüklendi');
 }
 
-// ========== GİRİŞ KALİTE & KARANTINA ==========
+function renderDashboard(app){
+  const busy = S.machines.filter(m=>m.status==='Dolu').length;
+  const scrap = S.items.filter(x=>x.zone==='HURDA').length;
+  const rework = S.items.filter(x=>x.zone==='REWORK').length;
+  const shipped = S.items.filter(x=>x.zone==='SEVK').length;
+  let html = `<section class="section"><h2>📊 Genel Bakış & Holonik KPI</h2>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Toplam Palet</div><div class="val">${S.items.length}</div></div>
+      <div class="kpi"><div class="lbl">Makine Doluluk</div><div class="val">${busy}/${S.machines.length}</div></div>
+      <div class="kpi"><div class="lbl">Rework / Hurda</div><div class="val">${rework} / ${scrap}</div></div>
+      <div class="kpi"><div class="lbl">Sevk Edilen</div><div class="val">${shipped}</div></div>
+    </div><div class="grid">`;
+  Object.entries(ZONES).forEach(([k,z])=>{
+    const c = S.items.filter(x=>x.zone===k).length;
+    html += `<div class="zone-card"><span class="pill">${esc(z.rack)}</span><h4>${esc(z.name)}</h4><div class="count">${c}</div></div>`;
+  });
+  html += `</div></section><section class="section"><h2>📋 Son 10 Hareket</h2><table><thead><tr><th>Saat</th><th>İşlem</th><th>Palet</th><th>Kod</th><th>Bölge</th></tr></thead><tbody>`;
+  html += S.transactions.length ? S.transactions.slice(0,10).map(t=>`<tr><td>${esc(t.time)}</td><td>${esc(t.action)}</td><td>${esc(t.itemId)}</td><td><span class="code">${esc(t.code)}</span></td><td>${esc(t.zone)}</td></tr>`).join('') : '<tr><td colspan="5">Henüz hareket yok</td></tr>';
+  html += '</tbody></table></section>';
+  app.innerHTML = html;
+}
+
 function renderIncoming(app){
-  let html='<section class="section"><h2>🚚 Giriş Kalite & Karantina</h2>';
-  html+='<p style="color:var(--muted);font-size:.85rem;margin-bottom:16px;">Tedarikçiden gelen hammadde (HM200: X için çubuk / HM990: Y için flanş) karantinaya alınır. Bekleme süresi canlı takip edilir.</p>';
-  
-  html+='<div class="form"><h3>Yeni Giriş</h3><div class="row2">';
-  html+='<div><label>Tedarikçi</label><select id="inSupp" onchange="updateBaseOptions()"><option>TED1</option><option>TED2</option></select></div>';
-  html+='<div><label>Hammadde Tipi</label><select id="inBase"></select></div>';
-  html+='</div><div class="row2">';
-  html+='<div><label>Miktar (Adet)</label><input type="number" id="inQty" value="100" min="1"></div>';
-  html+='<div><label>Siparişe Bağlı mı?</label><select id="inWait"><option value="false">Hayır - Stoka</option><option value="true">Evet - Sipariş bekliyor</option></select></div>';
-  html+='</div>';
-  html+='<button class="btn btn-primary" onclick="doIncoming()">Karantina\'ya Al</button></div>';
-  
-  html+='<div class="form"><h3>Karantina Onayı</h3>';
-  html+='<select id="qaSel" style="width:100%;margin-bottom:8px;"></select>';
-  html+='<button class="btn btn-success" onclick="doQA()">✅ Kalite Onayı → Hammadde Deposu</button></div>';
-  
-  html+='<h3>Karantina Bekleyenler</h3><table><thead><tr><th>Palet</th><th>Kod</th><th>Ted.</th><th>Hammadde</th><th>Parti</th><th>Bekleme</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="inTab"></tbody></table></section>';
-  app.innerHTML=html;
-  updateBaseOptions();
-  refreshIncomingTable();
-  renderQuick();
+  const kar = S.items.filter(x=>x.zone==='KARANTINA');
+  app.innerHTML = `<section class="section"><h2>🚚 Giriş Kalite & Karantina</h2>
+    <div class="form"><div class="row2">
+      <div><label>Tedarikçi</label><select id="inSupp"><option>TED1</option><option>TED2</option></select></div>
+      <div><label>Hammadde</label><select id="inBase"><option value="HM200">HM200 (X)</option><option value="HM990">HM990 (Y)</option></select></div>
+    </div><div class="row2">
+      <div><label>Miktar</label><input type="number" id="inQty" value="100" min="1"></div>
+      <div><label>Onay</label><button class="btn btn-primary" style="margin-top:18px" onclick="doIncoming()">Karantinaya Al</button></div>
+    </div></div>
+    <table><thead><tr><th>Palet</th><th>Kod</th><th>Adet</th><th>İşlem</th></tr></thead><tbody>${
+      kar.length ? kar.map(x=>`<tr><td>${esc(x.id)}</td><td><span class="code">${esc(x.code)}</span> ${x.muadil?'<span class="pill">MUADİL</span>':''}</td><td>${x.qty}</td><td><button class="btn btn-success" onclick="approveKar('${x.id}')">Onayla → Hammadde</button></td></tr>`).join('') : '<tr><td colspan="4">Karantina boş</td></tr>'
+    }</tbody></table></section>`;
 }
-
-function updateBaseOptions(){
-  const sel=document.getElementById('inBase'); if(!sel) return;
-  const sup=document.getElementById('inSupp').value;
-  const bases = S.supplierEquiv[sup] ? Object.keys(S.supplierEquiv[sup]) : ['HM200','HM990'];
-  sel.innerHTML = bases.map(b=>{
-    const equiv = S.supplierEquiv[sup]?.[b];
-    const tag = (equiv && equiv.includes('Muadil')) ? ' <span class="muadil-badge">MUADİL</span>' : '';
-    const usage = b==='HM200' ? ' (→ X Parçası)' : ' (→ Y Parçası)';
-    return '<option value="'+b+'">'+b+usage+tag+'</option>';
-  }).join('');
-}
-
 function doIncoming(){
-  const s=document.getElementById('inSupp').value, b=document.getElementById('inBase').value, q=parseInt(document.getElementById('inQty').value)||1, w=document.getElementById('inWait').value==='true';
-  const d=new Date().toISOString().slice(0,10).replace(/-/g,'');
-  if(!S.batchSeq[s]) S.batchSeq[s]={date:d,seq:0}; else if(S.batchSeq[s].date!==d) S.batchSeq[s]={date:d,seq:0};
-  S.batchSeq[s].seq++; const batch=s+'-'+d+'-'+String(S.batchSeq[s].seq).padStart(3,'0');
-  const code = buildCode(s,b,'KAR');
-  const item={id:'PAL-'+String(S.nextId++).padStart(4,'0'), prefix:s, base:b, suffix:'KAR', code:code, zone:'KARANTINA', rack:'KARANTINA-RAF', batch:batch, qty:q, entryDate:now(), entryISO:nowISO(), waits:w, waitReason:'Karantinada bekliyor', waitSince:nowISO(), history:[{action:'Giriş Karantina',zone:'KARANTINA',code:code,date:now()}]};
-  S.items.push(item); S.transactions.unshift({time:now(),action:'GİRİŞ KARANTINA',itemId:item.id,code:item.code}); save(); renderIncoming(document.getElementById('app')); toast(q+' adet '+b+' → Karantina ('+batch+')');
+  const sup = document.getElementById('inSupp').value;
+  const base = document.getElementById('inBase').value;
+  const qty = parseInt(document.getElementById('inQty').value,10)||1;
+  const muadil = sup==='TED2';
+  const id = 'PAL-'+String(S.nextId++).padStart(4,'0');
+  const code = `${sup}-${base}-KAR`;
+  S.items.push({id,prefix:sup,base,part:base==='HM200'?'X':'Y',qty,zone:'KARANTINA',rack:'KAR-RAF',code,muadil,machine:null,op:null,history:[]});
+  addTx('GİRİŞ KARANTİNA',id,code,'KARANTINA',`${qty} adet`);
+  logMqtt('wms/incoming/quarantine',{itemId:id,code,qty,muadil});
+  save(); renderIncoming(document.getElementById('app')); toast(`${id} karantinaya alındı`);
+}
+function approveKar(id){
+  const it = S.items.find(x=>x.id===id); if(!it) return;
+  it.zone='HAMMADDE'; it.rack='HAM-RAF'; it.code=`${it.prefix}-${it.base}-OK`;
+  addTx('KARANTİNA ONAY',id,it.code,'HAMMADDE');
+  logMqtt('wms/qa/approved',{itemId:id,code:it.code});
+  save(); renderIncoming(document.getElementById('app')); toast(`${id} hammaddeye geçti`);
 }
 
-function doQA(){ 
-  const id=document.getElementById('qaSel').value; 
-  const it=S.items.find(x=>x.id===id); 
-  if(!it||it.zone!=='KARANTINA') return; 
-  it.zone='HAMMADDE'; it.rack='HAM-RAF'; 
-  it.suffix='OK'; it.code=buildCode(it.prefix,it.base,'OK'); 
-  it.waitReason=''; it.waitSince=nowISO();
-  it.history.push({action:'Kalite Onayı → Hammadde Deposu',zone:'HAMMADDE',code:it.code,date:now()}); 
-  S.transactions.unshift({time:now(),action:'KARANTINA ONAY',itemId:it.id,code:it.code}); 
-  save(); 
-  renderIncoming(document.getElementById('app')); 
-  toast(it.id+' → Hammadde Deposu (Raf: HAM-RAF)'); 
-}
-
-function refreshIncomingTable(){
-  const items=S.items.filter(x=>x.zone==='KARANTINA');
-  const sel=document.getElementById('qaSel');
-  sel.innerHTML=items.map(x=>'<option value="'+x.id+'">'+x.code+' | '+x.base+' | Parti: '+x.batch+'</option>').join('')||'<option disabled>Karantina boş</option>';
-  
-  const nowMs=Date.now();
-  const tbody=document.getElementById('inTab');
-  tbody.innerHTML=items.map(x=>{
-    const waitMs=nowMs-new Date(x.waitSince||x.entryISO||nowISO()).getTime();
-    const long=waitMs>3600000;
-    return '<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+x.prefix+'</td><td>'+x.base+(x.base==='HM200'?' (X)':' (Y)')+'</td><td>'+x.batch+'</td><td><span class="wait-badge '+(long?'wait-long':'')+'">'+formatDuration(waitMs)+'</span></td><td>'+(x.waits?'⏳ Sipariş bekliyor':'📦 Stok')+'</td><td><button class="btn btn-success" style="font-size:.7rem;padding:2px 6px;" onclick="doQAFor(\''+x.id+'\')">Onayla</button></td></tr>';
-  }).join('')||'<tr><td colspan="8" class="empty">Karantina boş</td></tr>';
-}
-
-function doQAFor(id){ document.getElementById('qaSel').value=id; doQA(); }
-
-// ========== ÜRETİM PLANLAMA & ATAMA ==========
 function renderProduction(app){
-  // Hammadde depodaki
-  const hammX=S.items.filter(x=>x.zone==='HAMMADDE' && x.base==='HM200');
-  const hammY=S.items.filter(x=>x.zone==='HAMMADDE' && x.base==='HM990');
-  // Bekleyen iş emirleri
-  const pendingWO=S.workOrders.filter(w=>w.status==='pending' || w.status==='active');
-  
-  let html='<section class="section"><h2>⚙️ Üretim Planlama & Makine Atama</h2>';
-  
-  // Hammadde durumu
-  html+='<div class="grid" style="margin-bottom:20px;">';
-  html+='<div class="zone-card" style="border-left:4px solid #1f6feb;"><h4>📦 X Hammadde (HM200)</h4><div class="count">'+hammX.length+' palet</div><small>Toplam: '+hammX.reduce((s,x)=>s+x.qty,0)+' adet</small></div>';
-  html+='<div class="zone-card" style="border-left:4px solid #f5a623;"><h4>📦 Y Hammadde (HM990)</h4><div class="count">'+hammY.length+' palet</div><small>Toplam: '+hammY.reduce((s,x)=>s+x.qty,0)+' adet</small></div>';
-  html+='</div>';
-  
-  // Makine durumu - 5 Torna + 5 Freze
-  html+='<h3>🔧 Makine Durumu (5 Torna + 5 Freze)</h3><div class="machine-grid">';
-  S.machines.forEach(m=>{
-    const it=S.items.find(x=>x.id===m.itemId);
-    const isTorna=m.type==='torna';
-    html+='<div class="machine '+(isTorna?'torna':'freze')+' '+(m.status==='Dolu'?'full':'')+'">';
-    html+='<div class="mtype">'+(isTorna?'TORNA':'FREZE/MATKAP')+'</div>';
-    html+='<div class="mname">'+m.id+'</div>';
-    html+='<div class="mstatus '+(m.status==='Dolu'?'full':'')+'">'+m.status+'</div>';
-    if(it){
-      const part = getPartCodeFromItem(it);
-      html+='<div class="pcode">'+it.code+'</div>';
-      html+='<div style="font-size:.6rem;color:var(--muted)">'+it.operator+' | '+part+'</div>';
-    }
-    html+='</div>';
-  });
-  html+='</div>';
-  
-  // İş emirleri - hızlı atama
-  if(pendingWO.length>0){
-    html+='<h3 style="margin-top:20px;">📋 Aktif İş Emirleri & Hızlı Atama</h3>';
-    html+='<table><thead><tr><th>İş Emri</th><th>Parça</th><th>Mevcut Op</th><th>Makine Tipi</th><th>Boş Makineler</th><th>Hammadde</th><th>İşlem</th></tr></thead><tbody>';
-    pendingWO.forEach(wo=>{
-      const route=getRoute(wo.part);
-      const op=route.find(o=>o.op===wo.currentOp);
-      if(!op) return;
-      const avail = op.machines.filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-      const hamm = wo.part==='X' ? hammX : hammY;
-      html+='<tr><td>'+wo.no+'</td><td>'+wo.part+'</td><td>'+op.name+'</td><td>'+op.type.toUpperCase()+'</td><td>'+(avail.length>0?avail.join(', '):'<span style="color:var(--danger)">YOK</span>')+'</td><td>'+(hamm.length>0?'✅ '+hamm.length+' palet':'<span style="color:var(--danger)">YOK</span>')+'</td><td>';
-      if(avail.length>0 && hamm.length>0){
-        html+='<button class="btn btn-primary" style="font-size:.7rem;padding:2px 6px;" onclick="assignToMachine(\''+wo.id+'\')">Atama Yap</button>';
-      }else{
-        html+='<span style="color:var(--muted);font-size:.7rem;">Bekliyor...</span>';
-      }
-      html+='</td></tr>';
-    });
-    html+='</tbody></table>';
-  }
-  
-  // MANUEL ATAMA (İş emri olmadan doğrudan)
-  html+='<h3 style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">🛠️ Manuel Makine Atama (İş Emri Olmadan)</h3>';
-  html+='<div class="form"><div class="row2">';
-  html+='<div><label>Parça Tipi</label><select id="manPart"><option value="X">X (HM200 - Torna)</option><option value="Y">Y (HM990 - Torna)</option></select></div>';
-  html+='<div><label>Operasyon</label><select id="manOp"><option value="OP1">OP1 - Torna (M1-M5)</option><option value="OP2">OP2 - Freze (M6-M10)</option><option value="OP3">OP3 - Matkap (M6-M10)</option></select></div>';
-  html+='</div><div class="row2">';
-  html+='<div><label>Hammadde Paleti</label><select id="manHamm"></select></div>';
-  html+='<div><label>Makine</label><select id="manMach"></select></div>';
-  html+='</div>';
-  html+='<button class="btn btn-info" onclick="manualAssign()">⚙️ Manuel Atama Yap</button></div>';
-  
-  app.innerHTML=html; renderQuick();
-  
-  // Manuel atama dropdown'larını doldur
-  updateManualAssignDropdowns();
+  const hamm = S.items.filter(x=>x.zone==='HAMMADDE');
+  app.innerHTML = `<section class="section"><h2>⚙️ Üretim Planlama & İş Emirleri</h2>
+    <div class="form"><div class="row2">
+      <div><label>İş Emri No</label><input id="woNo" value="IE-2026-00${S.nextWO}"></div>
+      <div><label>Parça</label><select id="woPart"><option value="X">X (HM200)</option><option value="Y">Y (HM990)</option></select></div>
+    </div><button class="btn btn-primary" onclick="createWO()">İş Emri Aç</button></div>
+    <h3>Makineler (M1–M5 Torna, M6–M10 Freze)</h3><div class="machine-grid">${
+      S.machines.map(m=>`<div class="machine ${m.status==='Dolu'?'full':''}"><div><b>${m.id}</b> (${m.type})</div><div>${m.status}</div><small>${esc(m.itemId||'-')}</small></div>`).join('')
+    }</div>
+    <h3 style="margin-top:16px">Hammadde Paletleri → Torna Atama</h3><table><thead><tr><th>Palet</th><th>Parça</th><th>Adet</th><th>Atama</th></tr></thead><tbody>${
+      hamm.length ? hamm.map(x=>`<tr><td>${esc(x.id)}</td><td>${x.part}</td><td>${x.qty}</td><td><button class="btn btn-info" onclick="assignOp1('${x.id}')">OP1 Tornaya Ata</button></td></tr>`).join('') : '<tr><td colspan="4">Onaylı hammadde yok</td></tr>'
+    }</tbody></table></section>`;
+}
+function createWO(){
+  const no = document.getElementById('woNo').value.trim() || ('IE-'+S.nextWO);
+  const part = document.getElementById('woPart').value;
+  S.workOrders.push({id:'WO-'+(S.nextWO++),no,part,status:'active',created:nowStr()});
+  logMqtt('erp/workorders/created',{no,part});
+  save(); renderProduction(document.getElementById('app')); toast(`${no} oluşturuldu`);
+}
+function assignOp1(id){
+  const it = S.items.find(x=>x.id===id); if(!it) return;
+  const free = S.machines.find(m=>m.type==='torna' && m.status==='Bos');
+  if(!free){ toast('Boş torna yok'); return; }
+  free.status='Dolu'; free.itemId=id;
+  it.machine=free.id; it.op='OP1';
+  it.zone = it.part==='X' ? 'WIP_X_OP1' : 'WIP_Y_OP1';
+  it.rack = it.part==='X' ? 'X-OP1' : 'Y-OP1';
+  it.code = `${it.part}-OP1-${free.id}`;
+  addTx('OP1 ATAMA',id,it.code,it.zone);
+  logMqtt('wms/tasks/assign',{itemId:id,machine:free.id,op:'OP1'});
+  save(); renderProduction(document.getElementById('app')); toast(`${id} → ${free.id}`);
 }
 
-function updateManualAssignDropdowns(){
-  const partSel=document.getElementById('manPart');
-  const opSel=document.getElementById('manOp');
-  const hammSel=document.getElementById('manHamm');
-  const machSel=document.getElementById('manMach');
-  if(!partSel||!opSel||!hammSel||!machSel) return;
-  
-  const part=partSel.value;
-  const base=part==='X'?'HM200':'HM990';
-  const hamms=S.items.filter(x=>x.zone==='HAMMADDE' && x.base===base);
-  hammSel.innerHTML=hamms.map(x=>'<option value="'+x.id+'">'+x.code+' ('+x.qty+' adet)</option>').join('')||'<option disabled>Hammadde yok</option>';
-  
-  const op=opSel.value;
-  let machines=[];
-  if(op==='OP1') machines=['M1','M2','M3','M4','M5'];
-  else machines=['M6','M7','M8','M9','M10'];
-  const avail=machines.filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-  machSel.innerHTML=avail.map(m=>'<option value="'+m+'">'+m+' (Boş)</option>').join('')||'<option disabled>Boş makine yok</option>';
-  
-  partSel.onchange=opSel.onchange=updateManualAssignDropdowns;
-}
-
-function manualAssign(){
-  const part=document.getElementById('manPart').value;
-  const op=document.getElementById('manOp').value;
-  const hammId=document.getElementById('manHamm').value;
-  const mach=document.getElementById('manMach').value;
-  
-  const hamm=S.items.find(x=>x.id===hammId); if(!hamm){toast('Hammadde seçin');return;}
-  const mc=S.machines.find(x=>x.id===mach); if(!mc||mc.status!=='Bos'){toast('Makine boş değil');return;}
-  
-  mc.status='Dolu'; mc.itemId=hamm.id;
-  
-  let zone, rack;
-  if(part==='X'){
-    if(op==='OP1'){ zone='WIP_X_OP1'; rack='X-OP1'; }
-    else if(op==='OP2'){ zone='WIP_X_FREZE'; rack='X-FREZE'; }
-    else{ zone='WIP_X_FREZE'; rack='X-FREZE'; }
-  }else{
-    if(op==='OP1'){ zone='WIP_Y_OP1'; rack='Y-OP1'; }
-    else{ zone='WIP_Y_OP2'; rack='Y-FREZE'; }
-  }
-  
-  hamm.zone=zone; hamm.rack=rack; hamm.machine=mach; hamm.operator='OPR1';
-  hamm.code=part+'-'+op+'-'+mach+'-OPR1';
-  hamm.waitReason=''; hamm.waitSince=nowISO();
-  hamm.history.push({action:'Manuel Atama: '+part+' '+op+' ('+mach+')',zone:zone,code:hamm.code,date:now()});
-  S.transactions.unshift({time:now(),action:'MANUEL ATAMA: '+part+' '+op,itemId:hamm.id,code:hamm.code});
-  
-  save(); renderProduction(document.getElementById('app'));
-  toast('Manuel atama: '+hamm.id+' → '+part+' '+op+' ('+mach+')');
-}
-
-function getPartCodeFromItem(it){
-  if(it.woId){
-    const wo=S.workOrders.find(w=>w.id===it.woId);
-    if(wo) return wo.part+' - '+it.op;
-  }
-  return '-';
-}
-
-function assignToMachine(woId){
-  const wo=S.workOrders.find(w=>w.id===woId); if(!wo) return;
-  const route=getRoute(wo.part);
-  const op=route.find(o=>o.op===wo.currentOp);
-  if(!op){toast('Operasyon yok');return;}
-  
-  const avail = op.machines.filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-  if(avail.length===0){toast('Uygun '+op.type+' boş değil: '+op.machines.join(', '));return;}
-  
-  const hamm = wo.part==='X' 
-    ? S.items.find(x=>x.zone==='HAMMADDE' && x.base==='HM200')
-    : S.items.find(x=>x.zone==='HAMMADDE' && x.base==='HM990');
-  if(!hamm){toast('Hammadde yok ('+(wo.part==='X'?'HM200':'HM990')+')');return;}
-  
-  // MAKİNE SEÇİMİ - Kullanıcı seçsin
-  const mach=prompt('Makine Seç ('+avail.join(', ')+'):', avail[0]);
-  if(!mach || !avail.includes(mach)){ toast('Geçersiz makine seçimi'); return; }
-  const mc=S.machines.find(x=>x.id===mach);
-  mc.status='Dolu'; mc.itemId=hamm.id;
-  
-  // Bölge belirle
-  let zone, rack;
-  if(wo.part==='X'){
-    if(wo.currentOp==='OP1'){ zone='WIP_X_OP1'; rack='X-OP1'; }
-    else{ zone='WIP_X_FREZE'; rack='X-FREZE'; }
-  }else{
-    if(wo.currentOp==='OP1'){ zone='WIP_Y_OP1'; rack='Y-OP1'; }
-    else{ zone='WIP_Y_OP2'; rack='Y-FREZE'; }
-  }
-  
-  hamm.zone=zone; hamm.rack=rack; hamm.machine=mach; hamm.operator='OPR1'; 
-  hamm.code=wo.part+'-'+op.op+'-'+mach+'-OPR1';
-  hamm.waitReason=''; hamm.waitSince=nowISO();
-  hamm.woId=wo.id; hamm.op=op.op;
-  hamm.history.push({action:'İş Emri: '+wo.no+' - '+op.name+' Başladı ('+mach+')',zone:zone,code:hamm.code,date:now()});
-  S.transactions.unshift({time:now(),action:'MAKİNE ATAMASI: '+wo.no,itemId:hamm.id,code:hamm.code});
-  
-  wo.currentOp=op.op; wo.status='active'; wo.currentPaletId=hamm.id; wo.currentMachine=mach;
-  save(); renderProduction(document.getElementById('app'));
-  toast(wo.no+' → '+op.name+' ('+mach+') atandı. Palet: '+hamm.id);
-}
-
-// ========== KALİTE & WIP KARARLARI ==========
 function renderQuality(app){
-  // X Parçası: Op1 çıkışı → Satılabilir ara mamul VEYA Frezeye
-  const xOp1=S.items.filter(x=>x.zone==='WIP_X_OP1');
-  const xAra=S.items.filter(x=>x.zone==='WIP_X_ARA');
-  const xFreze=S.items.filter(x=>x.zone==='WIP_X_FREZE');
-  
-  // Y Parçası: Op1 çıkışı → Mutlaka Frezeye (satılamaz)
-  const yOp1=S.items.filter(x=>x.zone==='WIP_Y_OP1');
-  const yFreze=S.items.filter(x=>x.zone==='WIP_Y_OP2');
-  
-  let html='<section class="section"><h2>🔍 Kalite Kontrolü & WIP Karar Noktaları</h2>';
-  
-  // X PARÇASI - OP1 ÇIKIŞI: KARAR NOKTASI
-  if(xOp1.length>0){
-    html+='<div class="form" style="border-left:4px solid #1f6feb;"><h3>🔵 X Parçası - Op1 (Torna) Çıktı Kararı</h3><p style="color:var(--muted);font-size:.8rem;">Op1 bitti. Parça X artık <b>standart mil</b> - ara mamul olarak satılabilir VEYA frezeye devam edebilir.</p>';
-    html+='<select id="xOp1Item" style="width:100%;margin-bottom:8px;">'+xOp1.map(x=>'<option value="'+x.id+'">'+x.code+' | Makine: '+x.machine+'</option>').join('')+'</select>';
-    html+='<div class="row2" style="margin-top:8px;">';
-    html+='<div><button class="btn btn-success" onclick="xOp1Decision(\'SELL\')">💰 Ara Mamul Olarak SAT (X-ARA-RAF)</button></div>';
-    html+='<div><button class="btn btn-primary" onclick="xOp1Decision(\'CONTINUE\')">➡️ Frezeye Devam Et (X-FREZE)</button></div>';
-    html+='</div></div>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Makine</th></tr></thead><tbody>';
-    xOp1.forEach(x=>{html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+x.machine+'</td></tr>';});
-    html+='</tbody></table>';
-  }
-  
-  // X ARA MAMUL (Satılabilir)
-  if(xAra.length>0){
-    html+='<div class="form" style="margin-top:16px;border-left:4px solid #2e9e5b;"><h3>💰 X Ara Mamul Deposu (Satılabilir)</h3>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Raf</th><th>İşlem</th></tr></thead><tbody>';
-    xAra.forEach(x=>{
-      html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+x.rack+'</td><td>';
-      html+='<button class="btn btn-primary" style="font-size:.7rem;padding:2px 6px;" onclick="moveXAraToFreze(\''+x.id+'\')">Frezeye Gönder</button> ';
-      html+='<button class="btn btn-success" style="font-size:.7rem;padding:2px 6px;" onclick="sellXAra(\''+x.id+'\')">Sat</button>';
-      html+='</td></tr>';
-    });
-    html+='</tbody></table></div>';
-  }
-  
-  // X FREZE - Op2/Op3 Tamamlama
-  if(xFreze.length>0){
-    html+='<div class="form" style="margin-top:16px;border-left:4px solid #f5a623;"><h3>⚙️ X - Freze İşleniyor (Op2/Op3)</h3>';
-    html+='<p style="color:var(--muted);font-size:.8rem;">Freze işlemi biten paleti seçin, hangi operasyon bittiğini belirtin.</p>';
-    html+='<select id="xFrezeItem" style="width:100%;margin-bottom:8px;">'+xFreze.map(x=>'<option value="'+x.id+'">'+x.code+' | Op: '+x.op+' | Makine: '+x.machine+'</option>').join('')+'</select>';
-    html+='<div class="row2" style="margin-top:8px;">';
-    html+='<div><button class="btn btn-primary" onclick="completeXFrezeOp(\'OP2\')">✅ Op2 (Kama Kanalı) Bitti → Op3 (Matkap)</button></div>';
-    html+='<div><button class="btn btn-success" onclick="completeXFrezeOp(\'OP3\')">✅ Op3 (Vida Dişleri) Bitti → Final QA</button></div>';
-    html+='</div></div>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Op</th><th>Makine</th></tr></thead><tbody>';
-    xFreze.forEach(x=>{html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+x.op+'</td><td>'+x.machine+'</td></tr>';});
-    html+='</tbody></table></div>';
-  }
-  
-  // Y PARÇASI - OP1 ÇIKIŞI: ZORUNLU FREZE
-  if(yOp1.length>0){
-    html+='<div class="form" style="margin-top:16px;border-left:4px solid #f5a623;"><h3>🟠 Y Parçası - Op1 (Torna) Çıktı (SATILAMAZ)</h3><p style="color:var(--danger);font-size:.8rem;font-weight:600;">⛔ Y parçası ara mamul olarak SATILAMAZ. Mutlaka Frezeye (Op2/Op3) gitmelidir.</p>';
-    html+='<select id="yOp1Item" style="width:100%;margin-bottom:8px;">'+yOp1.map(x=>'<option value="'+x.id+'">'+x.code+' | Makine: '+x.machine+'</option>').join('')+'</select>';
-    html+='<button class="btn btn-primary" onclick="yOp1ToFreze()">➡️ Frezeye Zorunlu Gönder</button></div>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Makine</th></tr></thead><tbody>';
-    yOp1.forEach(x=>{html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+x.machine+'</td></tr>';});
-    html+='</tbody></table>';
-  }
-  
-  // Y FREZE - Op2/Op3 Tamamlama
-  if(yFreze.length>0){
-    html+='<div class="form" style="margin-top:16px;border-left:4px solid #f5a623;"><h3>⚙️ Y - Freze İşleniyor (Op2/Op3)</h3>';
-    html+='<p style="color:var(--muted);font-size:.8rem;">Freze işlemi biten paleti seçin, hangi operasyon bittiğini belirtin.</p>';
-    html+='<select id="yFrezeItem" style="width:100%;margin-bottom:8px;">'+yFreze.map(x=>'<option value="'+x.id+'">'+x.code+' | Op: '+x.op+' | Makine: '+x.machine+'</option>').join('')+'</select>';
-    html+='<div class="row2" style="margin-top:8px;">';
-    html+='<div><button class="btn btn-primary" onclick="completeYFrezeOp(\'OP2\')">✅ Op2 (Delik Paternleri) Bitti → Op3 (Havşalar)</button></div>';
-    html+='<div><button class="btn btn-success" onclick="completeYFrezeOp(\'OP3\')">✅ Op3 (Havşalar/Tolerans) Bitti → Final QA</button></div>';
-    html+='</div></div>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Op</th><th>Makine</th></tr></thead><tbody>';
-    yFreze.forEach(x=>{html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+x.op+'</td><td>'+x.machine+'</td></tr>';});
-    html+='</tbody></table></div>';
-  }
-  
-  if(!xOp1.length && !xAra.length && !xFreze.length && !yOp1.length && !yFreze.length){
-    html+='<div class="empty">Kalite/WIP bekleyen palet yok</div>';
-  }
-  
-  html+='</section>';
-  app.innerHTML=html; renderQuick();
-}
-
-function xOp1Decision(choice){
-  const id=document.getElementById('xOp1Item').value;
-  const it=S.items.find(x=>x.id===id); if(!it) return;
-  const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-  
-  if(choice==='SELL'){
-    it.zone='WIP_X_ARA'; it.rack='X-ARA-RAF'; it.machine=null;
-    it.code='X-ARA-'+it.op+'-SELL'; it.waitReason='Ara mamul - satış bekliyor'; it.waitSince=nowISO();
-    it.history.push({action:'X Op1 Bitti → ARA MAMUL (Satılabilir)',zone:'WIP_X_ARA',code:it.code,date:now()});
-    toast(it.id+' → 💰 X Ara Mamul Rafına (Satılabilir)');
-  }else{
-    // Frezeye gönder - makine seç
-    const avail=['M6','M7','M8','M9','M10'].filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-    if(avail.length===0){toast('Boş freze yok!');return;}
-    const mach=avail[0]; const mc2=S.machines.find(x=>x.id===mach); mc2.status='Dolu'; mc2.itemId=it.id;
-    it.zone='WIP_X_FREZE'; it.rack='X-FREZE'; it.machine=mach; it.op='OP2';
-    it.code='X-OP2-'+mach; it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'X Op1 Bitti → Frezeye (Op2)',zone:'WIP_X_FREZE',code:it.code,date:now()});
-    toast(it.id+' → ⚙️ X Frezeye (Op2) - '+mach);
-  }
-  save(); renderQuality(document.getElementById('app'));
-}
-
-function moveXAraToFreze(id){
-  const it=S.items.find(x=>x.id===id); if(!it||it.zone!=='WIP_X_ARA') return;
-  const avail=['M6','M7','M8','M9','M10'].filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-  if(avail.length===0){toast('Boş freze yok!');return;}
-  const mach=avail[0]; const mc=S.machines.find(x=>x.id===mach); mc.status='Dolu'; mc.itemId=it.id;
-  it.zone='WIP_X_FREZE'; it.rack='X-FREZE'; it.machine=mach; it.op='OP2';
-  it.code='X-OP2-'+mach; it.waitReason=''; it.waitSince=nowISO();
-  it.history.push({action:'Ara Mamuldan → Frezeye (Op2)',zone:'WIP_X_FREZE',code:it.code,date:now()});
-  save(); renderQuality(document.getElementById('app'));
-  toast(it.id+' → X Frezeye (Op2) - '+mach);
-}
-
-function sellXAra(id){
-  const it=S.items.find(x=>x.id===id); if(!it||it.zone!=='WIP_X_ARA') return;
-  const cust=prompt('Müşteri (Ara Mamul Alıcısı):','Tarım Makine A.Ş.'); if(!cust) return;
-  it.zone='SEVK'; it.rack='SEVK-RAF'; it.prefix=cust; it.suffix='ARA-SOLD';
-  it.code=cust+'-X-ARA-SOLD'; it.machine=null; it.waitReason=''; it.waitSince=nowISO();
-  it.history.push({action:'X Ara Mamul SATILDI',zone:'SEVK',code:it.code,date:now(),note:'Alıcı: '+cust});
-  S.transactions.unshift({time:now(),action:'ARA MAMUL SATIŞI',itemId:it.id,code:it.code,note:'Alıcı: '+cust});
-  save(); renderQuality(document.getElementById('app'));
-  toast(it.id+' → 💰 X Ara Mamul SATILDI: '+cust);
-}
-
-function sellXAra(id){
-  const it=S.items.find(x=>x.id===id); if(!it||it.zone!=='WIP_X_ARA') return;
-  const cust=prompt('Müşteri (Ara Mamul Alıcısı):','Tarım Makine A.Ş.'); if(!cust) return;
-  it.zone='SEVK'; it.rack='SEVK-RAF'; it.prefix=cust; it.suffix='ARA-SOLD';
-  it.code=cust+'-X-ARA-SOLD'; it.machine=null; it.waitReason=''; it.waitSince=nowISO();
-  it.history.push({action:'X Ara Mamul SATILDI',zone:'SEVK',code:it.code,date:now(),note:'Alıcı: '+cust});
-  S.transactions.unshift({time:now(),action:'ARA MAMUL SATIŞI',itemId:it.id,code:it.code,note:'Alıcı: '+cust});
-  save(); renderQuality(document.getElementById('app'));
-  toast(it.id+' → 💰 X Ara Mamul SATILDI: '+cust);
-}
-
-// X FREZE OPERASYON TAMAMLAMA
-function completeXFrezeOp(completedOp){
-  const id=document.getElementById('xFrezeItem').value;
-  const it=S.items.find(x=>x.id===id); if(!it||it.zone!=='WIP_X_FREZE') return;
-  const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-  
-  if(completedOp==='OP2'){
-    // Op2 (Kama kanalı) bitti → Op3 (Matkap) için frezeye kalır
-    it.op='OP3';
-    it.code='X-OP3-'+it.machine;
-    it.waitReason='Op3 (Matkap - Vida Dişleri) bekleniyor'; it.waitSince=nowISO();
-    it.history.push({action:'X Op2 (Kama Kanalı) Bitti → Op3 Başlıyor',zone:'WIP_X_FREZE',code:it.code,date:now()});
-    toast(it.id+' → ✅ Op2 Bitti → Op3 (Matkap) Devam Ediyor');
-  }else if(completedOp==='OP3'){
-    // Op3 (Vida dişleri) bitti → Final QA
-    it.zone='MAMLUL_X'; it.rack='X-MAMUL-RAF'; it.machine=null;
-    it.code='X-QA-FIN'; it.waitReason='Final QA bekliyor'; it.waitSince=nowISO();
-    it.history.push({action:'X Op3 (Vida Dişleri) Bitti → Final QA',zone:'MAMLUL_X',code:it.code,date:now()});
-    toast(it.id+' → ✅ Op3 Bitti → X Final QA Rafına');
-  }
-  save(); renderQuality(document.getElementById('app'));
-}
-
-// Y FREZE OPERASYON TAMAMLAMA
-function completeYFrezeOp(completedOp){
-  const id=document.getElementById('yFrezeItem').value;
-  const it=S.items.find(x=>x.id===id); if(!it||it.zone!=='WIP_Y_OP2') return;
-  const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-  
-  if(completedOp==='OP2'){
-    // Op2 (Delik paternleri) bitti → Op3 (Havşalar/Tolerans)
-    it.op='OP3';
-    it.code='Y-OP3-'+it.machine;
-    it.waitReason='Op3 (Havşalar/Tolerans) bekleniyor'; it.waitSince=nowISO();
-    it.history.push({action:'Y Op2 (Delik Paternleri) Bitti → Op3 Başlıyor',zone:'WIP_Y_OP2',code:it.code,date:now()});
-    toast(it.id+' → ✅ Op2 Bitti → Op3 (Havşalar) Devam Ediyor');
-  }else if(completedOp==='OP3'){
-    // Op3 (Havşalar/Tolerans) bitti → Final QA
-    it.zone='MAMLUL_Y'; it.rack='Y-MAMUL-RAF'; it.machine=null;
-    it.code='Y-QA-FIN'; it.waitReason='Final QA bekliyor'; it.waitSince=nowISO();
-    it.history.push({action:'Y Op3 (Havşalar/Tolerans) Bitti → Final QA',zone:'MAMLUL_Y',code:it.code,date:now()});
-    toast(it.id+' → ✅ Op3 Bitti → Y Final QA Rafına');
-  }
-  save(); renderQuality(document.getElementById('app'));
-}
-
-function yOp1ToFreze(){
-  const id=document.getElementById('yOp1Item').value;
-  const it=S.items.find(x=>x.id===id); if(!it) return;
-  const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-  
-  const avail=['M6','M7','M8','M9','M10'].filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-  if(avail.length===0){toast('Boş freze yok!');return;}
-  const mach=avail[0]; const mc2=S.machines.find(x=>x.id===mach); mc2.status='Dolu'; mc2.itemId=it.id;
-  it.zone='WIP_Y_OP2'; it.rack='Y-FREZE'; it.machine=mach; it.op='OP2';
-  it.code='Y-OP2-'+mach; it.waitReason=''; it.waitSince=nowISO();
-  it.history.push({action:'Y Op1 Bitti → Frezeye (Op2) ZORUNLU',zone:'WIP_Y_OP2',code:it.code,date:now()});
-  save(); renderQuality(document.getElementById('app'));
-  toast(it.id+' → ⚙️ Y Frezeye (Op2) ZORUNLU - '+mach);
-}
-
-// ========== SEVKİYAT & FINAL QA ==========
-function renderShipping(app){
-  const readyX=S.items.filter(x=>x.zone==='MAMLUL_X');
-  const readyY=S.items.filter(x=>x.zone==='MAMLUL_Y');
-  const allReady=[...readyX,...readyY];
-  
-  let html='<section class="section"><h2>🚚 Sevkiyat & Final QA</h2>';
-  
-  // Final QA Bekleyenler
-  html+='<h3>🔍 Final QA Bekleyenler</h3>';
-  if(allReady.length===0){
-    html+='<div class="empty">Final QA bekleyen mamul yok. Kalite sekmesinden Op3/Op3 bitirilip Final QA\'ya gönderilmeli.</div>';
-  }else{
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Parça</th><th>Raf</th><th>Bekleme</th><th>İşlem</th></tr></thead><tbody>';
-    const nowMs=Date.now();
-    allReady.forEach(x=>{
-      const part = x.zone==='MAMLUL_X' ? 'X' : 'Y';
-      const waitMs=nowMs-new Date(x.waitSince||x.entryISO||nowISO()).getTime();
-      const long=waitMs>3600000;
-      html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+part+'</td><td>'+x.rack+'</td>';
-      html+='<td><span class="wait-badge '+(long?'wait-long':'')+'">'+formatDuration(waitMs)+'</span></td>';
-      html+='<td><button class="btn btn-success" style="font-size:.7rem;padding:2px 6px;" onclick="doFQAFor(\''+x.id+'\')">Final QA Onayla</button></td></tr>';
-    });
-    html+='</tbody></table>';
-  }
-  
-  // Sevke Hazır
-  const shippedX=S.items.filter(x=>x.zone==='SEVK' && x.code.includes('X'));
-  const shippedY=S.items.filter(x=>x.zone==='SEVK' && x.code.includes('Y'));
-  const allShipped=[...shippedX,...shippedY].slice(0,20);
-  
-  if(allShipped.length>0){
-    html+='<h3 style="margin-top:20px;">🚚 Sevk Edilenler (Son 20)</h3>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Parça</th><th>Müşteri</th><th>Tarih</th></tr></thead><tbody>';
-    allShipped.forEach(x=>{
-      const part = x.code.includes('-X-') ? 'X' : (x.code.includes('-Y-') ? 'Y' : '-');
-      const cust = x.code.split('-')[0];
-      html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td><td>'+part+'</td><td>'+cust+'</td><td>'+x.entryDate+'</td></tr>';
-    });
-    html+='</tbody></table>';
-  }
-  
-  app.innerHTML=html; renderQuick();
-}
-
-function doFQAFor(id){
-  const it=S.items.find(x=>x.id===id); if(!it) return;
-  const part = it.zone==='MAMLUL_X' ? 'X' : 'Y';
-  const cust=prompt('Müşteri Kodu:', part==='X' ? 'BOSCH' : 'FIRMAX'); if(!cust) return;
-  
-  it.zone='SEVK'; it.rack='SEVK-RAF'; it.prefix=cust; it.suffix='FIN'; it.code=cust+'-'+part+'-FIN';
-  it.waitReason=''; it.waitSince=nowISO();
-  it.history.push({action:'Final QA Onayı → Sevk',zone:'SEVK',code:it.code,date:now(),note:'Müşteri: '+cust});
-  S.transactions.unshift({time:now(),action:'FINAL QA ONAY',itemId:it.id,code:it.code,note:'Müşteri: '+cust});
-  save(); renderShipping(document.getElementById('app'));
-  toast(it.id+' → ✅ Final QA Onayı → '+cust+' Sevke Hazır');
-}
-
-// ========== DEPO & RAF YÖNETİMİ ==========
-function recordWaitHistory(item, endReason){
-  if(item.waitReason && item.waitSince){
-    const start = new Date(item.waitSince).getTime();
-    const end = Date.now();
-    const duration = end - start;
-    S.waitHistory.push({
-      itemId: item.id, code: item.code, zone: item.zone, rack: item.rack,
-      reason: item.waitReason, startISO: item.waitSince, endISO: new Date().toISOString(),
-      durationMs: duration, durationStr: formatDuration(duration), endedBy: endReason
-    });
-  }
+  const wip = S.items.filter(x=>['WIP_X_OP1','WIP_Y_OP1','WIP_X_FREZE','WIP_Y_OP2'].includes(x.zone));
+  app.innerHTML = `<section class="section"><h2>🔍 Kalite & WIP Kararları</h2><table><thead><tr><th>Palet</th><th>Kod</th><th>Bölge</th><th>Karar</th></tr></thead><tbody>${
+    wip.length ? wip.map(x=>`<tr><td>${esc(x.id)}</td><td><span class="code">${esc(x.code)}</span></td><td>${ZONES[x.zone].name}</td><td>
+      ${x.part==='X' && x.zone==='WIP_X_OP1' ? `<button class="btn btn-success" onclick="moveZone('${x.id}','WIP_X_ARA','X-ARA-SELL')">Ara Mamul Satılabilir</button>`:''}
+      <button class="btn btn-primary" onclick="moveZone('${x.id}','${x.part==='X'?'MAMLUL_X':'MAMLUL_Y'}','${x.part}-QA-FIN')">Final QA</button>
+      <button class="btn btn-warn" onclick="moveZone('${x.id}','REWORK','${x.prefix}-${x.base}-RWK')">Rework</button>
+      <button class="btn btn-danger" onclick="moveZone('${x.id}','HURDA','${x.prefix}-${x.base}-RED')">Hurda</button>
+    </td></tr>`).join('') : '<tr><td colspan="4">WIP kaydı yok</td></tr>'
+  }</tbody></table></section>`;
 }
 
 function renderWarehouse(app){
-  // Depodaki paletler = SEVK olmayan VE makinede olmayan (machine yok)
-  const waiting = S.items.filter(x=>x.zone!=='SEVK' && !x.machine);
-  const nowMs = Date.now();
-  
-  let html='<section class="section"><h2>📦 Depo & Raf Yönetimi – Canlı Bekleme & Hareket</h2>';
-  html+='<p style="color:var(--muted);font-size:.85rem;margin-bottom:16px;">Tüm raflardaki paletler, bekleme süreleri, nedenler. Her palet için ayrı hareket butonları. Hurda/Rework ayrı raflarda.</p>';
-  
-  // Raf grupları
-  const rackGroups = [
-    {title:'🟣 Giriş & Hammadde', zones:['KARANTINA','HAMMADDE']},
-    {title:'🔵 X Parçası', zones:['WIP_X_OP1','WIP_X_ARA','WIP_X_FREZE','MAMLUL_X']},
-    {title:'🟠 Y Parçası', zones:['WIP_Y_OP1','WIP_Y_OP2','MAMLUL_Y']},
-    {title:'🔴 Kalite Dışı', zones:['HURDA','REWORK']},
-    {title:'🚚 Çıkış', zones:['SEVK']}
-  ];
-  
-  rackGroups.forEach(g=>{
-    const groupItems = waiting.filter(x=>g.zones.includes(x.zone));
-    if(groupItems.length===0) return;
-    html+='<h3 style="margin-top:20px;margin-bottom:8px;color:var(--muted);font-size:.85rem;">'+g.title+'</h3>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Bölge</th><th>Raf</th><th>Bekleme</th><th>Neden</th><th>Hareket</th></tr></thead><tbody>';
-    groupItems.forEach(x=>{
-      const waitMs = nowMs - new Date(x.waitSince||x.entryISO||nowISO()).getTime();
-      const isLong = waitMs > 3600000;
-      const reason = x.waitReason || 'Belirtilmemiş';
-      html+='<tr><td>'+x.id+'</td><td><span class="code">'+x.code+'</span></td>';
-      html+='<td>'+(ZONES[x.zone]?.icon+' '+ZONES[x.zone]?.name||x.zone)+'</td>';
-      html+='<td>'+rackBadge(x.rack)+'</td>';
-      html+='<td><span class="wait-badge '+(isLong?'wait-long':'')+'" id="wait-'+x.id+'">'+formatDuration(waitMs)+'</span></td>';
-      html+='<td><span class="wait-badge" style="font-size:.65rem;">'+reason+'</span></td>';
-      html+='<td>'+getMoveButtons(x)+'</td></tr>';
-    });
-    html+='</tbody></table>';
-  });
-  
-  // Bekleme Geçmişi Analizi
-  const waitHist = S.waitHistory || [];
-  if(waitHist.length > 0){
-    html+='<hr style="margin:24px 0;"><h3>📈 Bekleme Geçmişi Analizi (Kalıcı Kayıt)</h3>';
-    html+='<p style="color:var(--muted);font-size:.8rem;">"X parçası N nedenle X süre bekledi" analizi için silinmez kayıt.</p>';
-    html+='<table><thead><tr><th>Palet</th><th>Kod</th><th>Bölge</th><th>Raf</th><th>Neden</th><th>Başlangıç</th><th>Bitiş</th><th>Süre</th><th>Bitiş Sebebi</th></tr></thead><tbody>';
-    [...waitHist].reverse().forEach(w=>{
-      html+='<tr><td>'+w.itemId+'</td><td><span class="code">'+w.code+'</span></td><td>'+w.zone+'</td><td>'+(w.rack||'-')+'</td><td>'+w.reason+'</td><td>'+new Date(w.startISO).toLocaleString('tr-TR')+'</td><td>'+new Date(w.endISO).toLocaleString('tr-TR')+'</td><td><b>'+w.durationStr+'</b></td><td style="color:var(--muted);font-size:.7rem;">'+w.endedBy+'</td></tr>';
-    });
-    html+='</tbody></table>';
-  }
-  
-  // Hurda/Rework Özeti
-  const hurdaCount = S.items.filter(x=>x.zone==='HURDA').length;
-  const reworkCount = S.items.filter(x=>x.zone==='REWORK').length;
-  if(hurdaCount>0 || reworkCount>0){
-    html+='<hr style="margin:24px 0;"><h3>🔴 Hurda & Rework Özeti</h3>';
-    html+='<div class="grid" style="margin:0;">';
-    html+='<div class="zone-card" style="border-left:4px solid #d9534f;"><h4>🗑️ Hurda Rafı (HURDA-RAF)</h4><div class="count" style="color:#d9534f;">'+hurdaCount+'</div><small>Kalıcı imha - maliyet kaybı</small></div>';
-    html+='<div class="zone-card" style="border-left:4px solid #f5a623;"><h4>🔧 Rework Rafı (REWORK-RAF)</h4><div class="count" style="color:#f5a623;">'+reworkCount+'</div><small>Düzeltilebilir - kaliteye dönecek</small></div>';
-    html+='</div>';
-  }
-  
-  html+='</section>';
-  app.innerHTML=html; renderQuick();
-  
-  // Canlı süre güncelleme
-  waiting.forEach(x=>{
-    const sel=document.getElementById('reasonSel-'+x.id);
-    const cust=document.getElementById('customReason-'+x.id);
-    if(sel && cust){
-      sel.onchange=()=>{ cust.style.display = sel.value==='__CUSTOM__' ? 'block' : 'none'; };
-    }
-  });
-  startWaitTimer(waiting);
+  const rows = S.items.filter(x=>x.zone!=='SEVK');
+  app.innerHTML = `<section class="section"><h2>📦 Depo & Raf Hareket</h2><table><thead><tr><th>Palet</th><th>Kod</th><th>Raf</th><th>İşlem</th></tr></thead><tbody>${
+    rows.length ? rows.map(x=>`<tr><td>${esc(x.id)}</td><td><span class="code">${esc(x.code)}</span></td><td><span class="pill">${x.rack}</span></td><td>
+      <button class="btn btn-success" onclick="moveZone('${x.id}','SEVK','MUSTERI-${x.part}-FIN')">Sevk Et</button>
+      <button class="btn btn-warn" onclick="moveZone('${x.id}','REWORK','${x.prefix}-${x.base}-RWK')">Rework</button>
+      <button class="btn btn-danger" onclick="moveZone('${x.id}','HURDA','${x.prefix}-${x.base}-RED')">Hurda</button>
+    </td></tr>`).join('') : '<tr><td colspan="4">Depoda palet yok</td></tr>'
+  }</tbody></table></section>`;
 }
 
-function getMoveButtons(item){
-  const zone = item.zone;
-  let btns = '';
-  
-  // Ortak: Hurda & Rework butonları (her yerden erişilebilir)
-  const scrapBtn = '<button class="btn btn-danger" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'SCRAP\')">🗑️ Hurda</button>';
-  const reworkBtn = '<button class="btn btn-warn" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'REWORK\')">🔧 Rework</button>';
-  
-  if(zone==='KARANTINA'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'QA\')">✅ Onayla</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  else if(zone==='HAMMADDE'){
-    btns += '<button class="btn btn-primary" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'PROD\')">⚙️ Üretime</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  // X PARÇASI
-  else if(zone==='WIP_X_OP1'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'X_OP1_SELL\')">💰 Ara Mamul (Sat)</button> ';
-    btns += '<button class="btn btn-primary" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'X_OP1_FREZE\')">➡️ Frezeye</button> ';
-    btns += '<button class="btn btn-info" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'BACK\')">↩️ Hammaddeye</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  else if(zone==='WIP_X_ARA'){
-    btns += '<button class="btn btn-primary" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'X_ARA_FREZE\')">➡️ Frezeye</button> ';
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'X_ARA_SELL\')">💰 Sat</button> ';
-    btns += '<button class="btn btn-info" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'BACK\')">↩️ Hammaddeye</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  else if(zone==='WIP_X_FREZE'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'X_FREZE_QA\')">✅ Final QA</button> ';
-    btns += '<button class="btn btn-info" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'BACK\')">↩️ Ara Mamule</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  // Y PARÇASI (Satılamaz)
-  else if(zone==='WIP_Y_OP1'){
-    btns += '<button class="btn btn-primary" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'Y_OP1_FREZE\')">➡️ Frezeye (Zorunlu)</button> ';
-    btns += '<button class="btn btn-info" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'BACK\')">↩️ Hammaddeye</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  else if(zone==='WIP_Y_OP2'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'Y_FREZE_QA\')">✅ Final QA</button> ';
-    btns += '<button class="btn btn-info" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'BACK\')">↩️ Op1\'e</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  // MAMUL
-  else if(zone==='MAMLUL_X' || zone==='MAMLUL_Y'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'SHIP\')">🚚 Sevk Et</button> ';
-    btns += scrapBtn+' '+reworkBtn;
-  }
-  // HURDA & REWORK
-  else if(zone==='HURDA'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'REWORK_DONE\')">✅ Rework Bitti → Kalite</button> ';
-    btns += '<button class="btn btn-danger" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'SCRAP_FINAL\')">🗑️ İmha Et</button>';
-  }
-  else if(zone==='REWORK'){
-    btns += '<button class="btn btn-success" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'REWORK_DONE\')">✅ Rework Bitti → Kalite</button> ';
-    btns += '<button class="btn btn-danger" style="font-size:.65rem;padding:2px 6px;margin:1px;" onclick="moveItem(\''+item.id+'\',\'SCRAP_FINAL\')">🗑️ İmha Et</button>';
-  }
-  return btns || '<span style="color:var(--muted);font-size:.7rem;">Hareket yok</span>';
+function moveZone(id, zone, code){
+  const it = S.items.find(x=>x.id===id); if(!it) return;
+  releaseMachine(id);
+  it.machine=null; it.zone=zone; it.rack=ZONES[zone].rack; it.code=code;
+  addTx('HAREKET',id,code,zone);
+  logMqtt('wms/zone/move',{itemId:id,zone,rack:it.rack,code});
+  save(); showTab(activeTab); toast(`${id} → ${ZONES[zone].name}`);
 }
 
-function moveItem(id, action){
-  const it=S.items.find(x=>x.id===id); if(!it) return;
-  
-  recordWaitHistory(it, action);
-  
-  // KARANTINA ONAY
-  if(action==='QA'){ 
-    it.zone='HAMMADDE'; it.rack='HAM-RAF'; 
-    it.suffix='OK'; it.code=buildCode(it.prefix,it.base,'OK'); 
-    it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'Kalite Onayı → Hammadde',zone:'HAMMADDE',code:it.code,date:now()});
-    toast(it.id+' → Hammadde Deposu (HAM-RAF)');
-  }
-  // HAMMADDE → ÜRETİM (Manuel makine seçimi)
-  else if(action==='PROD'){ 
-    const part = it.base==='HM200' ? 'X' : 'Y';
-    const route=getRoute(part);
-    const op=route[0]; // OP1 Torna
-    const avail=op.machines.filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-    if(avail.length===0){toast('Boş torna yok!');return;}
-    const mach=prompt('Torna Seç ('+avail.join(', ')+'):',avail[0]); if(!mach||!avail.includes(mach)) return;
-    const mc=S.machines.find(x=>x.id===mach); mc.status='Dolu'; mc.itemId=it.id;
-    
-    if(part==='X'){ it.zone='WIP_X_OP1'; it.rack='X-OP1'; it.code='X-OP1-'+mach; }
-    else{ it.zone='WIP_Y_OP1'; it.rack='Y-OP1'; it.code='Y-OP1-'+mach; }
-    it.machine=mach; it.operator='OPR1'; it.op='OP1';
-    it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'Üretime Atandı (Op1 Torna)',zone:it.zone,code:it.code,date:now()});
-    toast(it.id+' → '+part+' Op1 Torna ('+mach+')');
-  }
-  // X OP1 → ARA MAMUL (SATILABİLİR)
-  else if(action==='X_OP1_SELL'){
-    const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-    it.zone='WIP_X_ARA'; it.rack='X-ARA-RAF'; it.machine=null; it.op='ARA';
-    it.code='X-ARA-SELL'; it.waitReason='Ara mamul - satış bekliyor'; it.waitSince=nowISO();
-    it.history.push({action:'X Op1 → ARA MAMUL (Satılabilir)',zone:'WIP_X_ARA',code:it.code,date:now()});
-    toast(it.id+' → 💰 X Ara Mamul Rafı (Satılabilir)');
-  }
-  // X OP1 → FREZEYE DEVAM
-  else if(action==='X_OP1_FREZE'){
-    const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-    const avail=['M6','M7','M8','M9','M10'].filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-    if(avail.length===0){toast('Boş freze yok!');return;}
-    const mach=prompt('Freze Seç ('+avail.join(', ')+'):',avail[0]); if(!mach||!avail.includes(mach)) return;
-    const mc2=S.machines.find(x=>x.id===mach); mc2.status='Dolu'; mc2.itemId=it.id;
-    it.zone='WIP_X_FREZE'; it.rack='X-FREZE'; it.machine=mach; it.op='OP2';
-    it.code='X-OP2-'+mach; it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'X Op1 → Frezeye (Op2)',zone:'WIP_X_FREZE',code:it.code,date:now()});
-    toast(it.id+' → ⚙️ X Frezeye (Op2) - '+mach);
-  }
-  // X ARA MAMUL → FREZEYE
-  else if(action==='X_ARA_FREZE'){
-    const avail=['M6','M7','M8','M9','M10'].filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-    if(avail.length===0){toast('Boş freze yok!');return;}
-    const mach=prompt('Freze Seç ('+avail.join(', ')+'):',avail[0]); if(!mach||!avail.includes(mach)) return;
-    const mc=S.machines.find(x=>x.id===mach); mc.status='Dolu'; mc.itemId=it.id;
-    it.zone='WIP_X_FREZE'; it.rack='X-FREZE'; it.machine=mach; it.op='OP2';
-    it.code='X-OP2-'+mach; it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'X Ara Mamul → Frezeye (Op2)',zone:'WIP_X_FREZE',code:it.code,date:now()});
-    toast(it.id+' → ⚙️ X Frezeye (Op2) - '+mach);
-  }
-  // X ARA MAMUL → SAT
-  else if(action==='X_ARA_SELL'){
-    const cust=prompt('Alıcı Firma:','Tarım Makine A.Ş.'); if(!cust) return;
-    it.zone='SEVK'; it.rack='SEVK-RAF'; it.prefix=cust; it.suffix='ARA-SOLD';
-    it.code=cust+'-X-ARA-SOLD'; it.machine=null; it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'X Ara Mamul SATILDI',zone:'SEVK',code:it.code,date:now(),note:'Alıcı: '+cust});
-    S.transactions.unshift({time:now(),action:'ARA MAMUL SATIŞI',itemId:it.id,code:it.code,note:'Alıcı: '+cust});
-    toast(it.id+' → 💰 X Ara Mamul SATILDI: '+cust);
-  }
-  // X FREZE → FINAL QA
-  else if(action==='X_FREZE_QA'){
-    const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-    it.zone='MAMLUL_X'; it.rack='X-MAMUL-RAF'; it.machine=null;
-    it.code='X-QA-FIN'; it.waitReason='Final QA bekliyor'; it.waitSince=nowISO();
-    it.history.push({action:'X Freze Bitti → Final QA',zone:'MAMLUL_X',code:it.code,date:now()});
-    toast(it.id+' → ✅ X Final QA Rafı');
-  }
-  // Y OP1 → FREZEYE (ZORUNLU)
-  else if(action==='Y_OP1_FREZE'){
-    const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-    const avail=['M6','M7','M8','M9','M10'].filter(m=>{const mc=S.machines.find(x=>x.id===m); return mc && mc.status==='Bos';});
-    if(avail.length===0){toast('Boş freze yok!');return;}
-    const mach=prompt('Freze Seç ('+avail.join(', ')+'):',avail[0]); if(!mach||!avail.includes(mach)) return;
-    const mc2=S.machines.find(x=>x.id===mach); mc2.status='Dolu'; mc2.itemId=it.id;
-    it.zone='WIP_Y_OP2'; it.rack='Y-FREZE'; it.machine=mach; it.op='OP2';
-    it.code='Y-OP2-'+mach; it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'Y Op1 → Frezeye (Op2) ZORUNLU',zone:'WIP_Y_OP2',code:it.code,date:now()});
-    toast(it.id+' → ⚙️ Y Frezeye (Op2) ZORUNLU - '+mach);
-  }
-  // Y FREZE → FINAL QA
-  else if(action==='Y_FREZE_QA'){
-    const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-    it.zone='MAMLUL_Y'; it.rack='Y-MAMUL-RAF'; it.machine=null;
-    it.code='Y-QA-FIN'; it.waitReason='Final QA bekliyor'; it.waitSince=nowISO();
-    it.history.push({action:'Y Freze Bitti → Final QA',zone:'MAMLUL_Y',code:it.code,date:now()});
-    toast(it.id+' → ✅ Y Final QA Rafı');
-  }
-  // GERİ DÖNÜŞLER
-  else if(action==='BACK'){
-    const mc=S.machines.find(x=>x.id===it.machine); if(mc){mc.status='Bos';mc.itemId=null;}
-    it.zone='HAMMADDE'; it.rack='HAM-RAF'; it.machine=null;
-    it.code=buildCode(it.prefix,it.base,'OK'); it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'Hammadde Deposuna Geri',zone:'HAMMADDE',code:it.code,date:now()});
-    toast(it.id+' → Hammadde Deposuna Geri');
-  }
-  // HURDA
-  else if(action==='SCRAP'){
-    const reason=prompt('Hurda Sebebi (çatlak, boyut hatası, malzeme hatası vb.):','');
-    it.zone='HURDA'; it.rack='HURDA-RAF'; it.suffix='RED'; it.code=buildCode(it.prefix,it.base,'RED');
-    it.machine=null; it.waitReason='Hurda: '+(reason||'-'); it.waitSince=nowISO();
-    it.isScrapped=true; it.scrapReason=reason; it.scrapDate=nowISO();
-    it.history.push({action:'HURDA (İmha)',zone:'HURDA',code:it.code,date:now(),note:'Sebep: '+(reason||'-')});
-    S.transactions.unshift({time:now(),action:'HURDA',itemId:it.id,code:it.code,note:'Sebep: '+(reason||'-')});
-    toast(it.id+' → 🗑️ HURDA (HURDA-RAF): '+(reason||'-'));
-  }
-  else if(action==='SCRAP_FINAL'){
-    it.zone='HURDA'; it.rack='HURDA-RAF'; it.suffix='RED'; it.code=buildCode(it.prefix,it.base,'RED');
-    it.machine=null; it.waitReason='Kalıcı Hurda (İmha)'; it.waitSince=nowISO();
-    it.isScrapped=true;
-    it.history.push({action:'KALICI HURDA (İmha)',zone:'HURDA',code:it.code,date:now()});
-    toast(it.id+' → 🗑️ KALICI HURDA (İmha)');
-  }
-  // REWORK
-  else if(action==='REWORK'){
-    const defect=prompt('Hata Türü (yanlış delik, yüzey pürüzlü, boyut dışı, tolerans dışı vb.):','');
-    const reworkOp=prompt('Hangi Operasyonda Hata? (OP1/OP2/OP3):', it.op||'OP1');
-    it.zone='REWORK'; it.rack='REWORK-RAF'; it.suffix='RWK'; it.code=buildCode(it.prefix,it.base,'RWK');
-    it.machine=null; it.waitReason='Rework: '+(defect||'-'); it.waitSince=nowISO();
-    it.isRework=true; it.reworkDefect=defect; it.reworkOp=reworkOp||it.op||'OP1'; it.reworkStartDate=nowISO();
-    it.history.push({action:'REWORK BAŞLADI',zone:'REWORK',code:it.code,date:now(),note:'Hata: '+(defect||'-')+' | Op: '+(reworkOp||it.op)});
-    S.transactions.unshift({time:now(),action:'REWORK BAŞLADI',itemId:it.id,code:it.code,note:'Hata: '+(defect||'-')});
-    toast(it.id+' → 🔧 REWORK (REWORK-RAF): '+(defect||'-')+' [Op: '+(reworkOp||it.op)+']');
-  }
-  // REWORK TAMAM → KALİTE
-  else if(action==='REWORK_DONE'){
-    it.zone=it.part==='Y' ? 'MAMLUL_Y' : 'MAMLUL_X';
-    it.rack=it.part==='Y' ? 'Y-MAMUL-RAF' : 'X-MAMUL-RAF';
-    it.suffix='RWK-QC'; it.code=buildCode(it.prefix,it.base,'RWK-QC');
-    it.waitReason='Rework sonrası kalite kontrolü'; it.waitSince=nowISO();
-    it.reworkEndDate=nowISO();
-    it.history.push({action:'REWORK TAMAM → Kalite Kontrolü',zone:it.zone,code:it.code,date:now()});
-    S.transactions.unshift({time:now(),action:'REWORK TAMAM',itemId:it.id,code:it.code});
-    toast(it.id+' → 🔧✅ Rework Bitti → Kaliteye');
-  }
-  // SEVK
-  else if(action==='SHIP'){
-    const part = it.zone==='MAMLUL_X' ? 'X' : 'Y';
-    const cust=prompt('Müşteri:', part==='X' ? 'BOSCH' : 'FIRMAX'); if(!cust) return;
-    it.zone='SEVK'; it.rack='SEVK-RAF'; it.prefix=cust; it.suffix='FIN'; it.code=cust+'-'+part+'-FIN';
-    it.waitReason=''; it.waitSince=nowISO();
-    it.history.push({action:'Sevkiyat',zone:'SEVK',code:it.code,date:now(),note:'Müşteri: '+cust});
-    S.transactions.unshift({time:now(),action:'SEVK',itemId:it.id,code:it.code,note:'Müşteri: '+cust});
-    toast(it.id+' → 🚚 '+cust+' Sevke Hazır');
-  }
-  
-  S.transactions.unshift({time:now(),action:'HAREKET: '+action,itemId:it.id,code:it.code});
-  save();
-  // Kullanıcı hangi sekmedeyse orada kalsın - zorla depo açma
+function renderMqtt(app){
+  app.innerHTML = `<section class="section"><h2>📡 MQTT (1883) Olay Akışı</h2>
+    <div class="mqtt-box">${S.mqttLogs.length ? S.mqttLogs.map(l=>`<div>[${esc(l.ts)}] :${l.port} <b>${esc(l.topic)}</b> ${esc(JSON.stringify(l.payload))}</div>`).join('') : 'Henüz MQTT olayı yok.'}</div></section>`;
 }
 
-let waitTimerInterval=null;
-function startWaitTimer(items){
-  if(waitTimerInterval) clearInterval(waitTimerInterval);
-  waitTimerInterval = setInterval(()=>{
-    const nowMs = Date.now();
-    items.forEach(x=>{
-      const el=document.getElementById('wait-'+x.id);
-      if(el){
-        const waitMs = nowMs - new Date(x.waitSince||x.entryISO||nowISO()).getTime();
-        const isLong = waitMs > 3600000;
-        el.className = 'wait-badge '+(isLong?'wait-long':'');
-        el.textContent = formatDuration(waitMs);
-      }
-    });
-  }, 5000);
-}
-
-function updateWaitReason(id){
-  const it=S.items.find(x=>x.id===id); if(!it) return;
-  const sel=document.getElementById('reasonSel-'+id);
-  const cust=document.getElementById('customReason-'+id);
-  let reason = sel.value;
-  if(reason==='__CUSTOM__') reason = cust.value || 'Özel neden';
-  it.waitReason = reason;
-  it.history.push({action:'Bekleme Nedeni: '+reason,zone:it.zone,code:it.code,date:now()});
-  save(); renderWarehouse(document.getElementById('app'));
-  toast(id+' bekleme nedeni: '+reason);
-}
-
-function addWaitReason(){
-  const val=document.getElementById('newReason').value.trim();
-  if(!val) return;
-  if(!S.waitReasons.includes(val)){ S.waitReasons.push(val); save(); }
-  document.getElementById('newReason').value='';
-  renderWarehouse(document.getElementById('app'));
-  toast('Neden eklendi: '+val);
-}
-
-function addEquiv(){
-  const sup=document.getElementById('eqSupp').value;
-  const base=document.getElementById('eqBase').value;
-  const name=document.getElementById('eqName').value.trim();
-  if(!name) return;
-  if(!S.supplierEquiv[sup]) S.supplierEquiv[sup]={};
-  S.supplierEquiv[sup][base]=name;
-  save();
-  document.getElementById('eqName').value='';
-  renderWarehouse(document.getElementById('app'));
-  toast('Muadil güncellendi: '+sup+' - '+base+' = '+name);
-}
-
-// ========== İZLEME & ANALİZ ==========
-function renderTrace(app){
-  let html='<section class="section"><h2>🔎 Palet İzleme & Analiz</h2>';
-  html+='<div class="form"><input type="text" id="trIn" placeholder="PAL-0001 veya X-OP1-M1-OPR1"><button class="btn btn-primary" onclick="doTrace()">Ara</button></div><div id="trRes"></div></section>';
-  app.innerHTML=html; renderQuick();
-}
-function doTrace(){
-  const q=document.getElementById('trIn').value.toLowerCase();
-  const it=S.items.find(x=>x.id.toLowerCase()===q||x.code.toLowerCase()===q);
-  const res=document.getElementById('trRes');
-  if(!it){res.innerHTML='<div class="empty">Bulunamadı</div>';return;}
-  let html='<div style="margin-bottom:16px;padding:12px;background:#f9fafb;border-radius:8px;"><b>'+it.code+'</b> | ';
-  html+='Bölge: '+(ZONES[it.zone]?.icon+' '+ZONES[it.zone]?.name||it.zone)+' | ';
-  html+='Raf: '+rackBadge(it.rack)+' | Parti: '+it.batch+' | Ted: '+it.prefix+'</div>';
-  html+='<h4>Hareket Geçmişi</h4><table><thead><tr><th>Saat</th><th>İşlem</th><th>Bölge</th><th>Raf</th><th>Kod</th><th>Not</th></tr></thead><tbody>';
-  it.history.forEach(h=>{html+='<tr><td>'+h.date+'</td><td>'+h.action+'</td><td>'+(ZONES[h.zone]?.name||h.zone)+'</td><td>'+(h.rack||'-')+'</td><td><span class="code">'+h.code+'</span></td><td style="color:var(--muted);font-size:.75rem;">'+(h.note||'-')+'</td></tr>';});
-  html+='</tbody></table>';
-  const wHist = (S.waitHistory || []).filter(w=>w.itemId===it.id);
-  if(wHist.length>0){
-    html+='<h4 style="margin-top:16px;">📈 Bekleme Geçmişi</h4><table><thead><tr><th>Bölge</th><th>Raf</th><th>Neden</th><th>Başlangıç</th><th>Bitiş</th><th>Süre</th><th>Bitiş Sebebi</th></tr></thead><tbody>';
-    wHist.forEach(w=>{html+='<tr><td>'+w.zone+'</td><td>'+(w.rack||'-')+'</td><td>'+w.reason+'</td><td>'+new Date(w.startISO).toLocaleString('tr-TR')+'</td><td>'+new Date(w.endISO).toLocaleString('tr-TR')+'</td><td><b>'+w.durationStr+'</b></td><td style="color:var(--muted);font-size:.7rem;">'+w.endedBy+'</td></tr>';});
-    html+='</tbody></table>';
-  }
-  res.innerHTML=html;
-}
-
-// ========== AYARLAR ==========
 function renderSettings(app){
-  let html='<section class="section"><h2>⚙️ Ayarlar</h2><div class="form">';
-  html+='<label>WIP Kapasitesi</label><input type="number" id="setWip" value="'+S.settings.wipCap+'">';
-  html+='<label>Kalite Aralığı</label><input type="number" id="setQc" value="'+S.settings.qcInt+'">';
-  html+='<button class="btn btn-primary" onclick="doSet()">Kaydet</button></div>';
-  html+='<button class="btn btn-danger" onclick="if(confirm(\'Tüm veri silinecek. Emin misiniz?\')){localStorage.removeItem(\'wms_state_v4\');location.reload();}">Tüm Veriyi Sıfırla (v4)</button></section>';
-  app.innerHTML=html; renderQuick();
+  app.innerHTML = `<section class="section"><h2>🛠 Ayarlar</h2>
+    <div class="form"><label>MQTT Port</label><input id="setPort" type="number" value="${S.settings.mqttPort||1883}">
+    <button class="btn btn-primary" style="margin-top:10px" onclick="S.settings.mqttPort=parseInt(document.getElementById('setPort').value,10)||1883;save();toast('Kaydedildi')">Kaydet</button></div>
+    <button class="btn btn-danger" onclick="localStorage.removeItem('wms_state_v5');location.reload()">v5 Verisini Sıfırla</button></section>`;
 }
-function doSet(){ S.settings.wipCap=parseInt(document.getElementById('setWip').value)||20; S.settings.qcInt=parseInt(document.getElementById('setQc').value)||10; save(); toast('Kaydedildi'); }
+
+function downloadFile(name, content, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content],{type}));
+  a.download = name; a.click();
+}
+function exportJSON(){ downloadFile('wms_state_v5.json', JSON.stringify(S,null,2), 'application/json'); }
+function exportCSV(){
+  const lines = ['time,action,itemId,code,zone,note', ...S.transactions.map(t=>[t.time,t.action,t.itemId,t.code,t.zone,t.note].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','))];
+  downloadFile('wms_hareketler.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+}
 
 showTab('dashboard');
 </script>
